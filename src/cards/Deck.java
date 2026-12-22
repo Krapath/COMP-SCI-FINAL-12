@@ -43,6 +43,10 @@ public class Deck {
 	public void discard(Card card) {
 		discardPile.add(card);
 	}
+	
+	public int getDiscardPileSize() {
+	    return discardPile.size();
+	}
 
 	public int getDrawPileSize() {
 		return drawPile.size();
@@ -59,4 +63,6 @@ public class Deck {
 	public void removeCard(Card card) {
 		fullDeck.remove(card);
 	}
+	
+	
 }
