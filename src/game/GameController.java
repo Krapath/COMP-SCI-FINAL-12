@@ -22,4 +22,7 @@ public class GameController {
 		return "Ante: " + gameState.getAnte() + " | Money: $" + gameState.getMoney() + " | Hands: "
 				+ gameState.getHandsRemaining() + " | Discards: " + gameState.getDiscardsRemaining();
 	}
+	
+	
+	
 }

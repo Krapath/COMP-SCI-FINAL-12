@@ -6,13 +6,15 @@ import java.util.Collections;
 import java.util.List;
 
 import cards.Card;
-
-public class HandEvaluation {
+/**
+ * Stores the result of hand evaluator examination
+ */
+public class HandResult {
 
     private HandType type;
     private List<Card> scoringCards;
 
-    public HandEvaluation(HandType type, List<Card> scoringCards) {
+    public HandResult(HandType type, List<Card> scoringCards) {
 
         this.type = type;
 
