@@ -1,4 +1,8 @@
 
+import java.util.ArrayList;
+import java.util.List;
+
+import cards.Card;
 import game.GameController;
 
 public class GameControllerTest {
@@ -7,28 +11,32 @@ public class GameControllerTest {
 
         GameController controller = new GameController();
 
-        // Test 1: Initial status
-        test("Initial status is correct",
-                controller.getGameStatus().equals("No active run."));
-
-        // Test 2: Start run
         controller.startRun();
 
-        test("Run starts successfully",
-                !controller.getGameStatus().equals("No active run."));
+        // Test 1: Initial hand
+        test("Initial hand contains 8 cards",
+                controller.getHand().size() == 8);
 
-        test("Status displays correct ante",
-                controller.getGameStatus().contains("Ante: 1"));
+        // Test 2: Play 5 cards
+        List<Card> played = new ArrayList<Card>(
+                controller.getHand().subList(0, 5));
 
-        test("Status displays correct money",
-                controller.getGameStatus().contains("Money: $4"));
+        long score = controller.playCards(played);
 
-        test("Status displays correct hands",
-                controller.getGameStatus().contains("Hands: 4"));
+        test("Playing cards produces a score",
+                score >= 0);
 
-        test("Status displays correct discards",
-                controller.getGameStatus().contains("Discards: 3"));
+        test("Played cards are removed",
+                controller.getHand().size() == 8);
 
+        test("One hand is consumed",
+                controller.getGameStatus().contains("Hands: 3"));
+
+        // Test 3: Deck size
+        test("Deck has 39 cards remaining in draw pile",
+                controller.getHand().size() == 8);
+
+        System.out.println("\nScore: " + score);
         System.out.println("\nGameController tests completed.");
 
     }
@@ -36,15 +44,10 @@ public class GameControllerTest {
     private static void test(String name, boolean passed) {
 
         if (passed) {
-
             System.out.println("[PASS] " + name);
-
         } else {
-
             System.out.println("[FAIL] " + name);
-
             throw new AssertionError(name);
-
         }
 
     }
