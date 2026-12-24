@@ -64,6 +64,12 @@ public class GameState {
 
 	}
 
+	public void useDiscard() {
+		if (discardsRemaining > 0) {
+			discardsRemaining--;
+		}
+	}
+
 	public boolean isRunStarted() {
 		return runStarted;
 	}
@@ -79,6 +85,8 @@ public class GameState {
 	public int getHandsRemaining() {
 		return handsRemaining;
 	}
+	
+	
 
 	public int getDiscardsRemaining() {
 		return discardsRemaining;

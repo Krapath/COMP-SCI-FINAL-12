@@ -64,6 +64,38 @@ public class GameController {
 
 	}
 
+	public void discardCards(List<Card> cards) {
+
+	    if (!gameState.isRunStarted()) {
+	        throw new IllegalStateException("No active run.");
+	    }
+
+	    if (cards == null || cards.isEmpty() || cards.size() > 5) {
+	        throw new IllegalArgumentException("You must select between 1 and 5 cards.");
+	    }
+
+	    if (gameState.getDiscardsRemaining() <= 0) {
+	        throw new IllegalStateException("No discards remaining.");
+	    }
+
+	    // Check that every selected card belongs to the player's hand.
+	    List<Card> availableCards = new ArrayList<Card>(
+	            gameState.getHandManager().getHand());
+
+	    for (Card card : cards) {
+	        if (!availableCards.remove(card)) {
+	            throw new IllegalArgumentException("Selected card is not in your hand.");
+	        }
+	    }
+
+	    // Remove discarded cards and draw replacements.
+	    gameState.getHandManager().discardCards(cards);
+
+	    // Consume one discard.
+	    gameState.useDiscard();
+	}
+	
+	
 	public List<Card> getHand() {
 
 		return gameState.getHandManager().getHand();
@@ -77,7 +109,7 @@ public class GameController {
 		}
 
 		return "Ante: " + gameState.getAnte() + " | Money: $" + gameState.getMoney() + " | Hands: "
-				+ gameState.getHandsRemaining() + " | Discards: " + gameState.getDiscardsRemaining();
+				+ gameState.getHandsRemaining() + " | Discards1: " + gameState.getDiscardsRemaining();
 
 	}
 
