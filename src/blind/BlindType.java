@@ -1,6 +1,8 @@
 package blind;
 
-/** The three blinds of every ante. */
+/**
+ * Three blinds for every ante.
+ */
 public enum BlindType {
 	SMALL("Small Blind", 1.0, 3), BIG("Big Blind", 1.5, 4), BOSS("Boss Blind", 2.0, 5);
 
@@ -18,12 +20,16 @@ public enum BlindType {
 		return displayName;
 	}
 
-	/** Multiplies the ante's base score requirement. */
+	/**
+	 * Multiplies the ante's base score requirement.
+	 */
 	public double getTargetMultiplier() {
 		return targetMultiplier;
 	}
 
-	/** Dollars paid for beating this blind. */
+	/**
+	 * Dollars paid for beating this blind.
+	 */
 	public int getReward() {
 		return reward;
 	}

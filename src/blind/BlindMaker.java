@@ -9,7 +9,10 @@ import java.util.Random;
 
 /** Builds blinds with the ante scaling table and a pool of boss effects. */
 public final class BlindMaker {
-	/** Base score requirement of each ante (index 0 = ante 1). */
+	/**
+	 * Base score requirement of each ante (index 0 = ante 1). use long because big
+	 * numbers
+	 */
 	private static final long[] ANTE_BASE = { 300L, // Ante 1
 			800L, // Ante 2
 			2000L, // Ante 3
@@ -29,7 +32,14 @@ public final class BlindMaker {
 
 	private BlindMaker() {
 	}
-
+	/**
+	 * creates  a blind based on the ante and blind type.
+	 *
+	 * @param ante the current ante number
+	 * @param type the type of blind to create
+	 * @param rng the random number generator used (TODO: maybe switch to seed) 
+	 * @return the created blind
+	 */
 	public static Blind create(int ante, BlindType type, Random rng) {
 		long target = (long) (ANTE_BASE[ante - 1] * type.getTargetMultiplier());
 		if (type == BlindType.BOSS) {
@@ -57,30 +67,23 @@ public final class BlindMaker {
 				setBaseMultiplier(2.0);
 			}
 		});
-		/*pool.add(new BossEffect("The Needle", "Play only 1 hand") {
-
-			@Override
-			public void onBlindStart(RunState run) {
-				run.setHandsLeft(1);
-			}
-
-			{
-				setBaseMultiplier(0.5);
-			}
-		});
-		pool.add(new BossEffect("The Water", "Start with 0 discards") {
-			@Override
-			public void onBlindStart(RunState run) {
-				run.setDiscardsLeft(0);
-			}
-		});
-		*/
+		/*
+		 * pool.add(new BossEffect("The Needle", "Play only 1 hand") {
+		 * 
+		 * @Override public void onBlindStart(RunState run) { run.setHandsLeft(1); }
+		 * 
+		 * { setBaseMultiplier(0.5); } }); pool.add(new BossEffect("The Water",
+		 * "Start with 0 discards") {
+		 * 
+		 * @Override public void onBlindStart(RunState run) { run.setDiscardsLeft(0); }
+		 * });
+		 */
 		return pool;
 	}
 
 	private static BossEffect suitBoss(String name, final Suit suit) {
 		return new BossEffect(name, "All " + suit.getName() + " cards are debuffed") {
-			@Override
+			@Override 
 			public boolean debuffs(Card card) {
 				return card.getSuit() == suit;
 			}

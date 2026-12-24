@@ -1,6 +1,7 @@
 package blind;
 
 import cards.Card;
+import game.GameState;
 
 /**
  * A special rule attached to a boss blind. Override only the hooks you need.
@@ -20,14 +21,11 @@ public abstract class BossEffect {
 		return false;
 	}
 
-	//TODO:ADD RUNSTATE
-	/** Called after hands/discards were reset and before the first draw. 
-	public void onBlindStart(RunState run) {
+	// Called after hands/discards were reset and before the first draw, to be
+	// overloaded
+	public void onBlindStart(GameState run) {
 	}
-	 */
-	
-	
-	
+
 	public String getName() {
 		return name;
 	}
