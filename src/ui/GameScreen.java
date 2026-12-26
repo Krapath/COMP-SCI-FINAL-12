@@ -12,7 +12,6 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import core.Constants;
 public class GameScreen extends JFrame {
 
 	private GameController controller;
@@ -25,7 +24,7 @@ public class GameScreen extends JFrame {
 
 		controller = new GameController();
 
-		setTitle(Constants.TITLE);
+		setTitle("JOKER POKER");
 		setSize(900, 600);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setLocationRelativeTo(null);

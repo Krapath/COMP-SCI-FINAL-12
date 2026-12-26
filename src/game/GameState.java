@@ -128,10 +128,10 @@ public class GameState {
 
 		deck.resetForBlind(rng);
 
-		// Create a fresh hand manager for the new blind.
+		// make a new hand manager for the new blind.
 		handManager = new HandManager(deck);
 
-		// Apply the boss effect, if this is a boss blind.
+		// apply the boss effect, if it is a boss blind.
 		if (currentBlind.getEffect() != null) {
 			currentBlind.getEffect().onBlindStart(this);
 		}

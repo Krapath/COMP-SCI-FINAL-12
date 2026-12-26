@@ -52,7 +52,7 @@ public class GameStateTest {
         test("Initial hand contains 8 cards",
                 handManager.getHandSize() == 8);
 
-        System.out.println("\nGameState tests completed.");
+        System.out.println("completed.");
 
     }
 
