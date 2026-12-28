@@ -45,6 +45,8 @@ public final class BlindMaker {
 		if (type == BlindType.BOSS) {
 			List<BossEffect> pool = bossPool();
 			BossEffect effect = pool.get(rng.nextInt(pool.size()));
+			// Some bosses (The Wall) make the target bigger.
+			target = (long) (target * effect.getBaseMultiplier());
 			return new Blind(effect.getName(), type, target, effect);
 		}
 		return new Blind(type.getDisplayName(), type, target, null);

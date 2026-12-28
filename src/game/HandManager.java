@@ -1,4 +1,3 @@
-
 package game;
 
 import java.util.ArrayList;
@@ -42,38 +41,31 @@ public class HandManager {
 	}
 
 	/**
-	 * Removes the specified cards and draws replacements.
+	 * Removes the discarded cards and draws replacements.
 	 */
 	public void discardCards(List<Card> cards) {
 
-		for (Card card : cards) {
-
-			if (hand.remove(card)) {
-				deck.discard(card);
-			}
-
-		}
-
-		drawHand();
-
+		removeAndRedraw(cards);
 	}
 
 	/**
-	 * Removes played cards, moves them to the discard pile, and draws replacement
-	 * cards.
+	 * Removes the played cards and draws replacements.
 	 */
 	public void playCards(List<Card> cards) {
+
+		removeAndRedraw(cards);
+	}
+
+	private void removeAndRedraw(List<Card> cards) {
 
 		for (Card card : cards) {
 
 			if (hand.remove(card)) {
 				deck.discard(card);
 			}
-
 		}
 
 		drawHand();
-
 	}
 
 	public List<Card> getHand() {

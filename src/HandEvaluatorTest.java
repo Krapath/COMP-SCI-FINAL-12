@@ -89,7 +89,7 @@ public class HandEvaluatorTest {
 		System.out.println("  Detected: " + result.getType());
 		System.out.println("  Scoring cards: " + result.getScoringCards());
 
-		long score = ScoreCalculator.calculateScore(hand, 4, 3, 0);
+		long score = ScoreCalculator.calculateScore(hand, 4, 3, 0, null, new java.util.ArrayList<jokers.Joker>());
 
 		System.out.println("  Score: " + score);
 		System.out.println();

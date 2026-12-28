@@ -7,8 +7,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Stores the information and scoring values for one played hand. Provides an
- * interface for Jokers and other effects to modify the score.
+ * stores the information and scoring values for one played hand. 
+ * basically place for for Jokers and other effects to modify the score.
  */
 public class ScoreContext {
 

@@ -14,7 +14,13 @@ public class AdvancingBlindsTest {
         
         for (int i =0; i <50;i++) {
         	System.out.println("Blind index: " +g.getBlindIndex() + " Ante: " + g.getAnte());         
-            System.out.println(g.advance());
+            if (g.getAnte()==15) {
+            	System.out.println("MAX ANTE REACHED");
+            	break;
+            }
+        	System.out.println(g.advance());
+            
+
         }
 
 	}

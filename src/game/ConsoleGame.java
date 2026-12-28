@@ -57,6 +57,8 @@ public class ConsoleGame {
 
 					System.out.println();
 					System.out.println(controller.getGameStatus());
+					System.out.println("Current blind: " + controller.getCurrentBlind().getName() + " | Score needed: "
+							+ controller.getCurrentBlind().getTarget());
 
 					System.out.println();
 					System.out.println("Enter the numbers of the cards you want to play or discard (1-8):");
@@ -122,6 +124,9 @@ public class ConsoleGame {
 
 						    if (playOrDiscard.equals("1")) {
 
+						    	HandResult result = HandEvaluator.evaluate(selectedCards);
+						    	System.out.println("You played: " + result.getType().getDisplayName());
+						    	
 						        long score = controller.playCards(selectedCards);
 
 						        System.out.println("You scored: " + score);
@@ -130,9 +135,12 @@ public class ConsoleGame {
 
 						    } else if (playOrDiscard.equals("2")) {
 
-						        controller.discardCards(selectedCards);
-
-						        System.out.println("Cards discarded.");
+						        if (controller.getDiscardsRemaining() > 0) {
+						            controller.discardCards(selectedCards);
+						            System.out.println("Cards discarded.");
+						        } else {
+						            System.out.println("You have no discards left.");
+						        }
 
 						        selected = false;
 
@@ -153,7 +161,24 @@ public class ConsoleGame {
 
 					}
 
-					if (controller.getHand().isEmpty()) {
+					// Check if the blind was beaten or the run is over.
+					if (controller.isBlindCleared()) {
+
+						controller.finishBlind();
+						System.out.println("Blind beaten! You now have $" + controller.getMoney());
+
+						boolean wonGame = controller.advance();
+
+						if (wonGame) {
+							System.out.println("You beat ante 8. You win!");
+							gameRunning = false;
+						} else {
+							controller.startBlind();
+						}
+
+					} else if (controller.isRoundLost()) {
+
+						System.out.println("Out of hands. Game over.");
 						gameRunning = false;
 					}
 				}

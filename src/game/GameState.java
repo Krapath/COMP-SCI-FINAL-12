@@ -1,4 +1,3 @@
-
 package game;
 
 import java.util.ArrayList;
@@ -13,6 +12,8 @@ import blind.BlindMaker;
 import blind.BlindType;
 import cards.Card;
 import cards.Deck;
+import jokers.BasicJoker;
+import jokers.Joker;
 
 public class GameState {
 
@@ -43,8 +44,8 @@ public class GameState {
 
 	private final Map<HandType, Integer> handLevels = new EnumMap<HandType, Integer>(HandType.class);
 
-	// Joker functionality will be added later.
-	// private final List<Joker> jokers = new ArrayList<Joker>();
+	// The jokers the player owns.
+	private final List<Joker> jokers = new ArrayList<Joker>();
 
 	// There are three blinds in each ante.
 	private final Blind[] anteBlinds = new Blind[3];
@@ -113,6 +114,10 @@ public class GameState {
 		ante = 1;
 		blindIndex = 0;
 
+		jokers.clear();
+		// Temporary: start with one joker until the shop exists.
+		jokers.add(new BasicJoker());
+
 		buildAnteBlinds();
 		startBlind();
 	}
@@ -172,25 +177,31 @@ public class GameState {
 	// Each time 3 blinds (small, big, and boss, are played, ante progresses)
 	public boolean advance() {
 
-		blindIndex++;
+	    // stop progression once ante  15 is done
+	    if (ante >= 15 && blindIndex >= 2) {
+	        System.out.println("MAX BLIND AND ANTE REACHED, CANNOT PROGRESS.");
+	        return false;
+	    }
 
-		if (blindIndex >= 3) {
+	    blindIndex++;
 
-			blindIndex = 0;
-			ante++;
+	    if (blindIndex > 2) {
 
-			// The run is complete after ante 8.
-			if (ante > 8) {
-				return true;
-			}
+	        blindIndex = 0;
+	        ante++;
 
-			buildAnteBlinds();
-		}
+	        buildAnteBlinds();
+	    }
 
-		return false;
+	    // The player has beaten the standard final ante.
+	    if (ante > 8) {
+	        return true;
+	    }
+
+	    return false;
 	}
 
-	// Playing cards, discarding, checking valid selection, etc
+	// playing cards, discarding, checking valid selection, etc
 
 	public long playHand(List<Card> selected) {
 
@@ -200,7 +211,7 @@ public class GameState {
 
 		validateSelection(selected);
 
-		long handScore = ScoreCalculator.calculateScore(selected, handsRemaining - 1, discardsRemaining, money);
+		long handScore = ScoreCalculator.calculateScore(selected, handsRemaining - 1, discardsRemaining, money, currentBlind, jokers);
 
 		handsRemaining--;
 
@@ -268,7 +279,7 @@ public class GameState {
 	 * public void sellJoker(int index) { }
 	 */
 
-	// Hand levels for planet cards
+	//TODO: Hand levels for planet cards in the future 
 
 	public int getHandLevel(HandType type) {
 
@@ -293,7 +304,7 @@ public class GameState {
 	/*
 	 * for future reference when seed is added public long getSeed() { return seed;
 	 * }
-	 * 
+	 * Get the random number generator that uses the seed(not sure if thats how works)
 	 * public Random getRng() { return rng; }
 	 */
 
@@ -333,19 +344,11 @@ public class GameState {
 		return handsRemaining;
 	}
 
-	public int getHandsLeft() {
-		return handsRemaining;
-	}
-
 	public void setHandsLeft(int amount) {
 		handsRemaining = amount;
 	}
 
 	public int getDiscardsRemaining() {
-		return discardsRemaining;
-	}
-
-	public int getDiscardsLeft() {
 		return discardsRemaining;
 	}
 
@@ -361,17 +364,4 @@ public class GameState {
 		return runStarted;
 	}
 
-	public void useHand() {
-
-		if (handsRemaining > 0) {
-			handsRemaining--;
-		}
-	}
-
-	public void useDiscard() {
-
-		if (discardsRemaining > 0) {
-			discardsRemaining--;
-		}
-	}
 }
