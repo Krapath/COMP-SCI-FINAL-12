@@ -1,7 +1,7 @@
 package game;
 
 /**
- * Creating the game from just the console
+ * Creating the game from just the console MAYBE MOVE TO MAIN
  */
 import java.util.Scanner;
 import blind.*;

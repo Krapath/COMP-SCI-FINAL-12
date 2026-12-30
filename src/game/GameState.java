@@ -12,28 +12,9 @@ import blind.BlindMaker;
 import blind.BlindType;
 import cards.Card;
 import cards.Deck;
-import jokers.BasicJoker;
-import jokers.Joker;
+import jokers.*;
 
 public class GameState {
-
-	// Money breakdown after clearing a blind.
-	public static final class Payout {
-
-		public final int blindReward;
-		public final int handsBonus;
-		public final int interest;
-
-		public Payout(int blindReward, int handsBonus, int interest) {
-			this.blindReward = blindReward;
-			this.handsBonus = handsBonus;
-			this.interest = interest;
-		}
-
-		public int total() {
-			return blindReward + handsBonus + interest;
-		}
-	}
 
 	// Run information
 	private final long seed;
@@ -42,6 +23,7 @@ public class GameState {
 	private Deck deck;
 	private HandManager handManager;
 
+	//TODO:MAPS THE HAND TYPE TO A SPECIFIC LEVEL
 	private final Map<HandType, Integer> handLevels = new EnumMap<HandType, Integer>(HandType.class);
 
 	// The jokers the player owns.
@@ -115,8 +97,8 @@ public class GameState {
 		blindIndex = 0;
 
 		jokers.clear();
-		// Temporary: start with one joker until the shop exists.
-		jokers.add(new BasicJoker());
+		//start with one joker until the shop exists.
+		jokers.add(new CommonJoker(JokerType.JOKER));
 
 		buildAnteBlinds();
 		startBlind();
@@ -164,6 +146,13 @@ public class GameState {
 	}
 
 	public Payout finishBlind() {
+
+		Random random = new Random();
+		for (int i = jokers.size() - 1; i >= 0; i = i - 1) {
+			if (jokers.get(i).isDestroyed(random)) {
+				jokers.remove(i);
+			}
+		}
 
 		int interest = Math.min(5, money / 5);
 

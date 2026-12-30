@@ -9,13 +9,13 @@ import java.util.Map;
 import cards.Card;
 import cards.Rank;
 /**
- * Examines cards and determines the poker hand.
+ * Examines cards and determines the poker hand. 
+ * UTILITY CLASS LIKE MATH.RANDOM
  */
-public final class HandEvaluator {
+public class HandEvaluator {
 
-	// Prevent instantiation.
+	// prevent instantiation.
 	private HandEvaluator() {
-		throw new AssertionError("Utility class cannot be instantiated.");
 	}
 
 	public static HandResult evaluate(List<Card> cards) {
@@ -241,5 +241,37 @@ public final class HandEvaluator {
 		return values[14] && values[2] && values[3] && values[4] && values[5];
 	}
 
+	
+	public static boolean containsFlush(List<Card> cards) {
+	    return isFlush(cards);
+	}
+
+	public static boolean containsStraight(List<Card> cards) {
+	    return isStraight(cards);
+	}
+
+	public static boolean containsPair(List<Card> cards) {
+	    return countRanksWithAtLeast(cards, 2) >= 1;
+	}
+
+	public static boolean containsTwoPair(List<Card> cards) {
+	    return countRanksWithAtLeast(cards, 2) >= 2;
+	}
+
+	public static boolean containsThreeOfAKind(List<Card> cards) {
+	    return countRanksWithAtLeast(cards, 3) >= 1;
+	}
+
+	private static int countRanksWithAtLeast(List<Card> cards, int amount) {
+	    int total = 0;
+
+	    for (int count : getRankCounts(cards).values()) {
+	        if (count >= amount) {
+	            total = total + 1;
+	        }
+	    }
+
+	    return total;
+	}
 
 }

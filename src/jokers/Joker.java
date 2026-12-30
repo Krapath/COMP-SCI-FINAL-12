@@ -2,7 +2,7 @@ package jokers;
 
 import cards.Card;
 import game.ScoreContext;
-
+import java.util.Random;
 /**
  * Base class for every joker. A joker is a set of small hooks the score
  * calculator calls; override only the ones you need. To add a new joker, create
@@ -22,11 +22,15 @@ public abstract class Joker {
 		this.cost = cost;
 	}
 
-	/** Called once for each scoring card, after the card's own chips were added. */
+	/** 
+	 * Called once for each scoring card, after the card's own chips were added. 
+	 * */
 	public void onCardScored(Card card, ScoreContext ctx) {
 	}
 
-	/** Called once after every scoring card was processed. */
+	/** 
+	 * Called once after every scoring card was processed. 
+	 * */
 	public void onHandScored(ScoreContext ctx) {
 	}
 
@@ -49,5 +53,9 @@ public abstract class Joker {
 	/** Half the buy price, at least $1. */
 	public int getSellValue() {
 		return Math.max(1, cost / 2);
+	}
+	
+	public boolean isDestroyed(Random random) {
+	    return false;
 	}
 }

@@ -10,10 +10,17 @@ import game.HandResult;
 import game.HandEvaluator;
 import game.HandType;
 import game.ScoreCalculator;
-
+import java.util.ArrayList;
+import java.util.List;
+import jokers.*;
 public class HandEvaluatorTest {
 
+	private static List<Joker> jokers = new ArrayList<>();
+
 	public static void main(String[] args) {
+		
+		jokers.add(new CommonJoker(JokerType.JOKER));
+		jokers.add(new CommonJoker(JokerType.CRAFTY_JOKER));
 
 		// poker hands.
 		testHand("High Card", HandType.HIGH_CARD, new Card(Rank.ACE, Suit.SPADES), new Card(Rank.TEN, Suit.HEARTS),
@@ -89,7 +96,7 @@ public class HandEvaluatorTest {
 		System.out.println("  Detected: " + result.getType());
 		System.out.println("  Scoring cards: " + result.getScoringCards());
 
-		long score = ScoreCalculator.calculateScore(hand, 4, 3, 0, null, new java.util.ArrayList<jokers.Joker>());
+		long score = ScoreCalculator.calculateScore(hand, 4, 3, 0, null, jokers);
 
 		System.out.println("  Score: " + score);
 		System.out.println();

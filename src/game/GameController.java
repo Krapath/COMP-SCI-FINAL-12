@@ -73,9 +73,8 @@ public class GameController {
 		return gameState.isRoundLost();
 	}
 
-	public GameState.Payout finishBlind() {
-
-		return gameState.finishBlind();
+	public Payout finishBlind() {
+	    return gameState.finishBlind();
 	}
 
 	// player info, important

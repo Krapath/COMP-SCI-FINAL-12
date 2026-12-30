@@ -12,12 +12,15 @@ import java.util.List;
  */
 public class ScoreContext {
 
+	// the initial stuff provided for scoring should NEVER change
+	// TODO: UNLESS WE add enhancements that can change stuff
 	private final List<Card> played;
 	private final HandResult hand;
 
 	private final int handsLeft;
 	private final int discardsLeft;
 	private final int money;
+	private int jokerCount;
 
 	private double chips;
 	private double mult;
@@ -81,5 +84,13 @@ public class ScoreContext {
 
 	public double getMult() {
 		return mult;
+	}
+	
+	public void setJokerCount(int jokerCount) {
+	    this.jokerCount = jokerCount;
+	}
+
+	public int getJokerCount() {
+	    return jokerCount;
 	}
 }
