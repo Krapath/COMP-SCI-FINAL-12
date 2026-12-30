@@ -259,14 +259,20 @@ public class GameState {
 		return true;
 	}
 
-	/*
-	 * TODO: REMEMBER TO IMPLEMENT WHEN JOKERS ARE ADDED public boolean
-	 * canBuyJoker(Joker joker) { }
-	 * 
-	 * public boolean buyJoker(Joker joker) { }
-	 * 
-	 * public void sellJoker(int index) { }
-	 */
+	public boolean buyJoker(Joker joker) {
+	    if (jokers.size() >= 5) {
+	        return false;
+	    }
+	    if (!spend(joker.getCost())) {
+	        return false;
+	    }
+	    jokers.add(joker);
+	    return true;
+	}
+
+	public List<Joker> getJokers() {
+	    return jokers;
+	}
 
 	//TODO: Hand levels for planet cards in the future 
 
