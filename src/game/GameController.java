@@ -5,7 +5,7 @@ import java.util.List;
 
 import cards.Card;
 import blind.Blind;
-
+import jokers.Joker;
 public class GameController {
 
 	private GameState gameState;
@@ -128,5 +128,13 @@ public class GameController {
 	public GameState getGameState() {
 
 		return gameState;
+	}
+	
+	public boolean buyJoker(Joker joker) {
+	    return gameState.buyJoker(joker);
+	}
+
+	public List<Joker> getJokers() {
+	    return gameState.getJokers();
 	}
 }

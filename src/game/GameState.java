@@ -96,9 +96,7 @@ public class GameState {
 		ante = 1;
 		blindIndex = 0;
 
-		jokers.clear();
-		//start with one joker until the shop exists.
-		jokers.add(new CommonJoker(JokerType.JOKER));
+		jokers.clear(); // make sure no jokers
 
 		buildAnteBlinds();
 		startBlind();
