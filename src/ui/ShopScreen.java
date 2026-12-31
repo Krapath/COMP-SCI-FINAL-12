@@ -5,9 +5,12 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import javax.swing.*;
 
+import consumables.BoosterPack;
+import consumables.Consumable;
 import game.GameController;
 import game.Shop;
 import jokers.Joker;
@@ -18,6 +21,7 @@ public class ShopScreen extends JPanel implements ActionListener {
 
 	private GameController controller;
 	private Shop shop;
+	private Random random = new Random();
 	private GameScreen gameScreen;
 
 	private JLabel moneyLabel = new JLabel("", JLabel.CENTER);
@@ -25,7 +29,7 @@ public class ShopScreen extends JPanel implements ActionListener {
 	private List<JButton> offerButtons = new ArrayList<JButton>();
 
 	private JButton rerollButton = new JButton();
-	private JButton packButton = new JButton("Buffoon Pack ($" + Shop.PACK_COST + ")");
+	private JButton packButton = new JButton();
 	private JButton leaveButton = new JButton("Next Blind");
 
 	public ShopScreen(GameScreen gameScreen, GameController controller) {
@@ -75,32 +79,93 @@ public class ShopScreen extends JPanel implements ActionListener {
 	}
 
 	private void openPack() {
-		List<Joker> choices = shop.buyPack();
+		BoosterPack pack = shop.getPack();
 
-		if (choices.isEmpty()) {
-			showMessage("Not enough money, no joker slot free, or no jokers left.");
+		if (!shop.buyPack()) {
+			showMessage("Not enough money, or no joker slot free.");
 			return;
 		}
 
-		String message = "Pick one joker:\n";
-		String[] names = new String[choices.size()];
+		List<Joker> jokers = new ArrayList<Joker>();
+		List<Consumable> cards = new ArrayList<Consumable>();
+		List<String> names = new ArrayList<String>();
+		String message = "Pick one:\n";
 
-		for (int i = 0; i < choices.size(); i = i + 1) {
-			names[i] = choices.get(i).getName();
-			message = message + names[i] + ": " + choices.get(i).getDescription() + "\n";
+		if (pack.isJokerPack()) {
+			jokers = pack.rollJokers(random, controller.getJokers());
+			
+			for (Joker joker : jokers) {
+				names.add(joker.getName());
+				message = message + joker.getName() + ": " + joker.getDescription() + "\n";
+			}
+		} else {
+			cards = pack.rollConsumables(random);
+
+			for (Consumable card : cards) {
+				names.add(card.getName());
+				message = message + card.getName() + ": " + card.getDescription() + "\n";
+			}
 		}
 
-		int answer = JOptionPane.showOptionDialog(this, message, "Buffoon Pack", JOptionPane.DEFAULT_OPTION,
-				JOptionPane.PLAIN_MESSAGE, null, names, names[0]);
+		// Show a picture on each button. Use the name if there is no picture.
+		Object[] options = new Object[names.size()];
+
+		for (int i = 0; i < names.size(); i = i + 1) {
+			if (pack.isJokerPack()) {
+				options[i] = SpriteSheets.getJokerIcon(names.get(i));
+			} else {
+				options[i] = SpriteSheets.getPlanetIcon(names.get(i));
+			}
+
+			if (options[i] == null) {
+				options[i] = names.get(i);
+			}
+		}
+
+		int answer = choose(message, options);
 
 		// Closing the box gives -1, which skips the pack.
-		if (answer >= 0) {
-			shop.takeFromPack(choices.get(answer));
+		if (answer < 0) {
+			return;
 		}
+
+		if (pack.isJokerPack()) {
+			controller.getJokers().add(jokers.get(answer));
+			return;
+		}
+
+		Consumable card = cards.get(answer);
+		String[] actions = { "Use now", "Keep" };
+		int action = choose(card.getName(), actions);
+
+		// If there is no room to keep it, it is used straight away.
+		if (action != 1 || !controller.getGameState().addConsumable(card)) {
+			card.use(controller.getGameState(), null);
+			showMessage(card.getName() + " used.");
+		}
+	}
+
+	private int choose(String message, Object[] options) {
+		return JOptionPane.showOptionDialog(this, message, "Booster Pack", JOptionPane.DEFAULT_OPTION,
+				JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
 	}
 
 	private void refresh() {
 		moneyLabel.setText("You have $" + controller.getMoney() + "   Jokers: " + controller.getJokers().size() + "/5");
+		if (shop.getPack() == null) {
+			packButton.setText("Pack sold");
+			packButton.setIcon(null);
+			packButton.setEnabled(false);
+		} else {
+			packButton.setText(shop.getPack().getName() + " ($" + shop.getPack().getCost() + ")");
+		}
+
+		if (shop.getPack() != null) {
+			packButton.setIcon(SpriteSheets.getPackIcon(shop.getPack().isJokerPack()));
+			packButton.setVerticalTextPosition(JButton.BOTTOM);
+			packButton.setHorizontalTextPosition(JButton.CENTER);
+		}
+
 		rerollButton.setText("Reroll ($" + shop.getRerollCost() + ")");
 
 		offerPanel.removeAll();
@@ -108,7 +173,7 @@ public class ShopScreen extends JPanel implements ActionListener {
 
 		for (Joker joker : shop.getOffers()) {
 			JButton button = new JButton(joker.getName() + " - $" + joker.getCost());
-			button.setIcon(JokerImages.getIcon(joker.getName()));
+			button.setIcon(SpriteSheets.getJokerIcon(joker.getName()));
 			button.setVerticalTextPosition(JButton.BOTTOM);
 			button.setHorizontalTextPosition(JButton.CENTER);
 			button.setToolTipText(joker.getDescription());

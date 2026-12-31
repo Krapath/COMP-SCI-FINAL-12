@@ -13,6 +13,7 @@ import blind.BlindType;
 import cards.Card;
 import cards.Deck;
 import jokers.*;
+import consumables.*;
 
 public class GameState {
 
@@ -198,7 +199,7 @@ public class GameState {
 
 		validateSelection(selected);
 
-		long handScore = ScoreCalculator.calculateScore(selected, handsRemaining - 1, discardsRemaining, money, currentBlind, jokers);
+		long handScore = ScoreCalculator.calculateScore(selected, handsRemaining - 1, discardsRemaining, money, currentBlind, jokers, this);
 
 		handsRemaining--;
 
@@ -355,6 +356,29 @@ public class GameState {
 
 	public boolean isRunStarted() {
 		return runStarted;
+	}
+	
+	private final List<Consumable> consumables = new ArrayList<Consumable>();
+
+	public List<Consumable> getConsumables() {
+	    return consumables;
+	}
+
+	public boolean addConsumable(Consumable card) {
+	    if (consumables.size() >= 2) {
+	        return false;
+	    }
+	    consumables.add(card);
+	    return true;
+	}
+
+	public void useConsumable(int index, List<Card> targets) {
+	    Consumable card = consumables.get(index);
+
+	    if (card.canUse(this, targets)) {
+	        card.use(this, targets);
+	        consumables.remove(index);
+	    }
 	}
 
 }

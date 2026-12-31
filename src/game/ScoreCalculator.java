@@ -5,22 +5,28 @@ import java.util.List;
 import blind.Blind;
 import cards.Card;
 import jokers.Joker;
-
+import game.*;
 public class ScoreCalculator {
 
 	// utilty class
 	private ScoreCalculator() {
 	}
 
-	public static long calculateScore(List<Card> played, int handsLeft, int discardsLeft, int money, Blind blind,List<Joker> jokers) {
+	public static long calculateScore(List<Card> played, int handsLeft, int discardsLeft, int money, Blind blind,List<Joker> jokers, GameState state) {
 
 		// find the result of  the played cards.
 		HandResult result = HandEvaluator.evaluate(played);
 		HandType type = result.getType();
 
-		// get  the base scoring values.
+		// Get the base scoring values, including the hand's level.
 		double chips = type.getBaseChips();
 		double mult = type.getBaseMult();
+
+		//TODO: Maybe change because of bad coupling?: but i cant check it
+		if (state != null) {
+		    chips = state.chipsFor(type);
+		    mult = state.multFor(type);
+		}
 
 		// create the scoring context.
 		ScoreContext context = new ScoreContext(result, played, chips, mult, handsLeft, discardsLeft, money);

@@ -2,9 +2,21 @@ package cards;
 
 /** Card ranks with their ordering value and the chips they score. */
 public enum Rank {
-	TWO(2, "2", 2), THREE(3, "3", 3), FOUR(4, "4", 4), FIVE(5, "5", 5), SIX(6, "6", 6), SEVEN(7, "7", 7),
-	EIGHT(8, "8", 8), NINE(9, "9", 9), TEN(10, "10", 10), JACK(11, "J", 10), QUEEN(12, "Q", 10), KING(13, "K", 10),
+	// @formatter:off
+	TWO(2, "2", 2),
+	THREE(3, "3", 3),
+	FOUR(4, "4", 4),
+	FIVE(5, "5", 5),
+	SIX(6, "6", 6),
+	SEVEN(7, "7", 7),
+	EIGHT(8, "8", 8),
+	NINE(9, "9", 9),
+	TEN(10, "10", 10),
+	JACK(11, "J", 10),
+	QUEEN(12, "Q", 10),
+	KING(13, "K", 10),
 	ACE(14, "A", 11);
+	// @formatter:on
 
 	private final int order;
 	private final String label;

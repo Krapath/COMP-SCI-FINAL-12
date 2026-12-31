@@ -1,26 +1,28 @@
 package consumables;
 
-import consumables.Consumable;
-import jokers.Joker;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Booster packs, a stretch goal that is NOT wired into the shop yet. Idea: a
- * pack offers a few items, the player picks one. Add a "Booster" slot to
- * game.Shop and a BoosterScreen in ui to finish it.
- */
+import jokers.CommonJoker;
+import jokers.Joker;
+import jokers.JokerType;
+
+/** 
+ * A pack shows a few items and you pick one. It holds jokers or planets or tarot. 
+ * */
 public class BoosterPack {
+
 	private final String name;
 	private final int cost;
 	private final int choices;
+	private final boolean jokerPack;
 
-	public BoosterPack(String name, int cost, int choices) {
+	public BoosterPack(String name, int cost, int choices, boolean jokerPack) {
 		this.name = name;
 		this.cost = cost;
 		this.choices = choices;
+		this.jokerPack = jokerPack;
 	}
 
 	public String getName() {
@@ -31,17 +33,51 @@ public class BoosterPack {
 		return cost;
 	}
 
-	public int getChoices() {
-		return choices;
+	public boolean isJokerPack() {
+		return jokerPack;
 	}
 
-	/** TODO: roll the pack contents (consumables or jokers). */
 	public List<Consumable> rollConsumables(Random rng) {
-		return new ArrayList<Consumable>();
+		// Only the first 9 planets. The last 3 are for secret hands.
+		List<PlanetType> available = new ArrayList<PlanetType>();
+
+		for (int i = 0; i < 9; i = i + 1) {
+			available.add(PlanetType.values()[i]);
+		}
+
+		List<Consumable> result = new ArrayList<Consumable>();
+
+		while (result.size() < choices) {
+			result.add(new PlanetCard(available.remove(rng.nextInt(available.size()))));
+		}
+
+		return result;
 	}
 
-	/** TODO: roll joker choices for a "Buffoon pack". */
-	public List<Joker> rollJokers(Random rng) {
-		return new ArrayList<Joker>();
+	public List<Joker> rollJokers(Random rng, List<Joker> owned) {
+	    List<Joker> available = new ArrayList<Joker>();
+
+	    for (JokerType type : JokerType.values()) {
+	        Joker joker = new CommonJoker(type);
+	        boolean alreadyOwned = false;
+
+	        for (Joker mine : owned) {
+	            if (mine.getName().equals(joker.getName())) {
+	                alreadyOwned = true;
+	            }
+	        }
+
+	        if (!alreadyOwned) {
+	            available.add(joker);
+	        }
+	    }
+
+	    List<Joker> result = new ArrayList<Joker>();
+
+	    while (result.size() < choices && available.size() > 0) {
+	        result.add(available.remove(rng.nextInt(available.size())));
+	    }
+
+	    return result;
 	}
 }

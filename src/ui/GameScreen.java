@@ -15,16 +15,17 @@ import game.GameController;
 import jokers.Joker;
 import assets.*;
 import java.awt.*;
+import game.*;
 public class GameScreen extends JFrame implements ActionListener {
 
 	private GameController controller = new GameController();
 	//TODO: eventually change shop to be same window
 	private Container gameView;
-	private SpriteSheet sprites = new SpriteSheet("resources/cards.png");
 
 	private JLabel statusLabel = new JLabel("Welcome! Start a new run.", JLabel.CENTER);
 	private JLabel jokerLabel = new JLabel("", JLabel.CENTER);
 	private JLabel messageLabel = new JLabel("", JLabel.CENTER);
+	private JPanel jokerPanel = new JPanel();
 	private JPanel cardPanel = new JPanel(new GridBagLayout());	
 	// toggle button for each card in your hand, in the same order.
 	private List<JToggleButton> cardButtons = new ArrayList<JToggleButton>();
@@ -46,10 +47,10 @@ public class GameScreen extends JFrame implements ActionListener {
 		setLocationRelativeTo(null);
 		setLayout(new BorderLayout());
 
-		JPanel topPanel = new JPanel(new GridLayout(3, 1));
-		topPanel.add(statusLabel);
-		topPanel.add(jokerLabel);
-		topPanel.add(messageLabel);
+		JPanel topPanel = new JPanel(new BorderLayout());
+		topPanel.add(statusLabel, BorderLayout.NORTH);
+		topPanel.add(jokerPanel, BorderLayout.CENTER);
+		topPanel.add(messageLabel, BorderLayout.SOUTH);
 		add(topPanel, BorderLayout.NORTH);
 
 		add(cardPanel, BorderLayout.CENTER);
@@ -131,8 +132,21 @@ public class GameScreen extends JFrame implements ActionListener {
 	private void checkBlind() {
 		if (controller.isBlindCleared()) {
 			controller.finishBlind();
-			JOptionPane.showMessageDialog(this, "Blind beaten! You now have $" + controller.getMoney());
+			Payout payout = controller.finishBlind();
 
+			//@formatter:off
+			int moneyBefore = controller.getMoney();
+
+			String message = "Blind beaten!\n\n"
+			        + "You had: $" + moneyBefore + "\n\n"
+			        + "Blind reward: $" + payout.blindReward + "\n"
+			        + "Unused hands: $" + payout.handsBonus + "\n"
+			        + "Interest: $" + payout.interest + "\n"
+			        + "Total earned: $" + payout.total() + "\n\n"
+			        + "You now have $" + controller.getMoney();
+			//@formatter:on
+
+			JOptionPane.showMessageDialog(this, message);
 			boolean wonGame = controller.advance();
 
 			if (wonGame) {
@@ -156,13 +170,20 @@ public class GameScreen extends JFrame implements ActionListener {
 	private void updateScreen() {
 		statusLabel.setText(controller.getGameStatus() + " | Needed: " + controller.getCurrentBlind().getTarget());
 
-		String jokerText = "Jokers:";
+		// show jokers
+		jokerPanel.removeAll();
 
 		for (Joker joker : controller.getJokers()) {
-			jokerText = jokerText + " [" + joker.getName() + "]";
+		    JLabel label = new JLabel(joker.getName(), JLabel.CENTER);
+		    label.setIcon(SpriteSheets.getJokerIcon(joker.getName()));
+		    label.setVerticalTextPosition(JLabel.BOTTOM);
+		    label.setHorizontalTextPosition(JLabel.CENTER);
+		    label.setToolTipText(joker.getDescription());
+		    jokerPanel.add(label);
 		}
 
-		jokerLabel.setText(jokerText);
+		jokerPanel.revalidate();
+		jokerPanel.repaint();
 
 		// Remove the old card buttons and make new ones.
 		cardPanel.removeAll();
@@ -178,11 +199,13 @@ public class GameScreen extends JFrame implements ActionListener {
 			
 			
 			// Use the picture if it loaded, otherwise show text.
-			if (sprites.isLoaded()) {
-				button.setIcon(sprites.getCardIcon(card));
+			ImageIcon picture = SpriteSheets.getCardIcon(card);
+
+			if (picture != null) {
+			    button.setIcon(picture);
 			} else {
-				button.setText(card.toString());
-				button.setFont(new Font("Dialog", Font.BOLD, 24));
+			    button.setText(card.toString());
+			    button.setFont(new Font("Dialog", Font.BOLD, 24));
 			}
 
 			cardButtons.add(button);

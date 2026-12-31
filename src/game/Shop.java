@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+import consumables.BoosterPack;
 import jokers.CommonJoker;
 import jokers.Joker;
 import jokers.JokerType;
@@ -15,10 +16,7 @@ import jokers.JokerType;
  */
 public class Shop {
 
-	public static final int PACK_COST = 4;
-
 	private static final int JOKER_SLOTS = 2;
-	private static final int PACK_SIZE = 3;
 	private static final int REROLL_BASE_COST = 5;
 
 	private final GameState gameState;
@@ -26,8 +24,18 @@ public class Shop {
 	private final List<Joker> offers = new ArrayList<Joker>();
 	private int rerollCost = REROLL_BASE_COST;
 
+	// null once it has been bought.
+	private BoosterPack pack;
+
 	public Shop(GameState gameState) {
 		this.gameState = gameState;
+
+		if (random.nextInt(2) == 0) {
+			pack = new BoosterPack("Buffoon Pack", 4, 3, true);
+		} else {
+			pack = new BoosterPack("Celestial Pack", 4, 3, false);
+		}
+
 		restock();
 	}
 
@@ -58,22 +66,6 @@ public class Shop {
 		}
 
 		return picked;
-	}
-
-	/** Pays for a pack and returns its jokers. Empty if it cannot be bought. */
-	public List<Joker> buyPack() {
-		List<Joker> choices = randomJokers(PACK_SIZE);
-
-		if (gameState.getJokers().size() >= 5 || choices.isEmpty() || !gameState.spend(PACK_COST)) {
-			return new ArrayList<Joker>();
-		}
-
-		return choices;
-	}
-
-	/** Adds the joker chosen from a pack. It is free because the pack was paid for. */
-	public void takeFromPack(Joker joker) {
-		gameState.getJokers().add(joker);
 	}
 
 	private boolean isOwned(Joker joker) {
@@ -121,5 +113,23 @@ public class Shop {
 
 	public int getRerollCost() {
 		return rerollCost;
+	}
+
+	public BoosterPack getPack() {
+		return pack;
+	}
+
+	/** Pays for the pack. False if it cannot be bought. */
+	public boolean buyPack() {
+		if (pack == null || (pack.isJokerPack() && gameState.getJokers().size() >= 5)) {
+			return false;
+		}
+
+		if (!gameState.spend(pack.getCost())) {
+			return false;
+		}
+
+		pack = null;
+		return true;
 	}
 }
