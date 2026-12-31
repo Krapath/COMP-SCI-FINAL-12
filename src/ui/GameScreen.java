@@ -1,43 +1,55 @@
 package ui;
 
-import java.awt.BorderLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.*;
-
+import javax.swing.border.*;
 import cards.Card;
-import game.GameController;
+import consumables.Consumable;
+import game.*;
 import jokers.Joker;
 import assets.*;
-import java.awt.*;
-import game.*;
+
+
 public class GameScreen extends JFrame implements ActionListener {
 
+	private static final Color TABLE_COLOR = new Color(55, 110, 85);
+	private static final Color SIDEBAR_COLOR = new Color(45, 55, 60);
+	private static final Color SHOP_OUTLINE = new Color(254, 95, 85);
+
 	private GameController controller = new GameController();
-	//TODO: eventually change shop to be same window
-	private Container gameView;
+	private JPanel table;
+	private JPanel handArea;
+	private ShopScreen shopScreen;
 
-	private JLabel statusLabel = new JLabel("Welcome! Start a new run.", JLabel.CENTER);
-	private JLabel jokerLabel = new JLabel("", JLabel.CENTER);
-	private JLabel messageLabel = new JLabel("", JLabel.CENTER);
-	private JPanel jokerPanel = new JPanel();
-	private JPanel cardPanel = new JPanel(new GridBagLayout());	
-	// toggle button for each card in your hand, in the same order.
+	// Left sidebar
+	private JLabel blindLabel = makeLabel();
+	private JLabel scoreLabel = makeLabel();
+	private JLabel messageLabel = makeLabel();
+	private JLabel handsLabel = makeLabel();
+	private JLabel discardsLabel = makeLabel();
+	private JLabel moneyLabel = makeLabel();
+	private JLabel anteLabel = makeLabel();
+
+	// Table
+	private JPanel jokerPanel = makeTablePanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+	private JPanel consumablePanel = makeTablePanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+	private JPanel cardPanel = makeTablePanel(new GridBagLayout());
+	private JLabel deckLabel = makeLabel();
+
 	private List<JToggleButton> cardButtons = new ArrayList<JToggleButton>();
-
-	// cards in the order they appear on screen.
+	private List<JButton> consumableButtons = new ArrayList<JButton>();
 	private List<Card> shownCards = new ArrayList<Card>();
 	private boolean sortBySuit = false;
 
+	private JButton startButton = makeButton("Start Run");
+	private JButton playButton = makeButton("Play Hand");
 	private JButton rankButton = makeButton("Sort by Rank");
 	private JButton suitButton = makeButton("Sort by Suit");
-	private JButton startButton = makeButton("Start Run");
-	private JButton playButton = makeButton("Play");
 	private JButton discardButton = makeButton("Discard");
 
 	public GameScreen() {
@@ -47,33 +59,78 @@ public class GameScreen extends JFrame implements ActionListener {
 		setLocationRelativeTo(null);
 		setLayout(new BorderLayout());
 
-		JPanel topPanel = new JPanel(new BorderLayout());
-		topPanel.add(statusLabel, BorderLayout.NORTH);
-		topPanel.add(jokerPanel, BorderLayout.CENTER);
-		topPanel.add(messageLabel, BorderLayout.SOUTH);
-		add(topPanel, BorderLayout.NORTH);
+		add(makeSidebar(), BorderLayout.WEST);
+		add(makeTable(), BorderLayout.CENTER);
 
-		add(cardPanel, BorderLayout.CENTER);
-
-		JPanel buttonPanel = new JPanel();
-		buttonPanel.add(startButton);
-		buttonPanel.add(playButton);
-		buttonPanel.add(discardButton);
-		buttonPanel.add(rankButton);
-		buttonPanel.add(suitButton);
-		add(buttonPanel, BorderLayout.SOUTH);
-
-		rankButton.addActionListener(this);
-		suitButton.addActionListener(this);
 		startButton.addActionListener(this);
 		playButton.addActionListener(this);
+		rankButton.addActionListener(this);
+		suitButton.addActionListener(this);
 		discardButton.addActionListener(this);
 
 		playButton.setEnabled(false);
 		discardButton.setEnabled(false);
+		messageLabel.setText("Start a new run.");
 	}
 
-	// Runs whenever Start, Play or Discard is clicked.
+	private JPanel makeSidebar() {
+		JPanel sidebar = new JPanel(new GridLayout(8, 1, 0, 10));
+		sidebar.setBackground(SIDEBAR_COLOR);
+		//@formatter:off
+		
+		// @formatter:off
+		// https://stackoverflow.com/questions/25227777/swing-create-a-compoundborder-with-3-borders
+		MatteBorder outer = new MatteBorder(0, 20, 0, 0, TABLE_COLOR);
+		EmptyBorder gap = new EmptyBorder(0, 5, 0, 5);
+		MatteBorder outline = new MatteBorder(0, 5, 0, 5, SHOP_OUTLINE);
+
+		CompoundBorder inner = BorderFactory.createCompoundBorder(outline, gap);
+		CompoundBorder combined = BorderFactory.createCompoundBorder(outer, inner);
+		sidebar.setBorder(combined);
+		// @formatter:on
+
+
+		sidebar.setPreferredSize(new Dimension(350, 0));
+
+		sidebar.add(blindLabel);
+		sidebar.add(scoreLabel);
+		sidebar.add(messageLabel);
+		sidebar.add(handsLabel);
+		sidebar.add(discardsLabel);
+		sidebar.add(moneyLabel);
+		sidebar.add(anteLabel);
+		sidebar.add(startButton);
+		return sidebar;
+	}
+
+	private JPanel makeTable() {
+		// Jokers on the left, consumables on the right.
+		JPanel topRow = makeTablePanel(new BorderLayout());
+		topRow.add(jokerPanel, BorderLayout.CENTER);
+		topRow.add(consumablePanel, BorderLayout.EAST);
+		topRow.setPreferredSize(new Dimension(0, 220));
+
+		JPanel buttonRow = makeTablePanel(new FlowLayout(FlowLayout.CENTER, 20, 15));
+		buttonRow.add(playButton);
+		buttonRow.add(rankButton);
+		buttonRow.add(suitButton);
+		buttonRow.add(discardButton);
+
+		JPanel bottom = makeTablePanel(new BorderLayout());
+		bottom.add(buttonRow, BorderLayout.CENTER);
+		bottom.add(deckLabel, BorderLayout.EAST);
+
+		// Your hand and its buttons. The shop replaces this part.
+		handArea = makeTablePanel(new BorderLayout());
+		handArea.add(cardPanel, BorderLayout.CENTER);
+		handArea.add(bottom, BorderLayout.SOUTH);
+
+		table = makeTablePanel(new BorderLayout());
+		table.add(topRow, BorderLayout.NORTH);
+		table.add(handArea, BorderLayout.CENTER);
+		return table;
+	}
+
 	public void actionPerformed(ActionEvent event) {
 		if (event.getSource() == startButton) {
 			controller.startRun();
@@ -82,39 +139,51 @@ public class GameScreen extends JFrame implements ActionListener {
 			discardButton.setEnabled(true);
 			messageLabel.setText("Pick up to 5 cards.");
 			updateScreen();
-
 			return;
 		}
 
 		if (event.getSource() == rankButton || event.getSource() == suitButton) {
 			sortBySuit = event.getSource() == suitButton;
 
-			// Nothing to sort before a run has started.
 			if (controller.getCurrentBlind() != null) {
 				updateScreen();
 			}
 			return;
 		}
 
+		// Clicking a consumable uses it.
+		int cardIndex = consumableButtons.indexOf(event.getSource());
+
+		if (cardIndex >= 0) {
+			controller.getGameState().useConsumable(cardIndex, getSelectedCards());
+			updateScreen();
+			return;
+		}
+
 		List<Card> selected = getSelectedCards();
 
 		if (selected.size() < 1 || selected.size() > 5) {
-			messageLabel.setText("Select between 1 and 5 cards.");
+			messageLabel.setText("Select 1 to 5 cards.");
 			return;
 		}
 
 		if (event.getSource() == playButton) {
 			long score = controller.playCards(selected);
-			messageLabel.setText("You scored: " + score);
+			messageLabel.setText("You scored " + score);
 			checkBlind();
 		} else if (controller.getDiscardsRemaining() > 0) {
 			controller.discardCards(selected);
 			messageLabel.setText("Cards discarded.");
 		} else {
-			messageLabel.setText("You have no discards left.");
+			messageLabel.setText("No discards left.");
 		}
 
 		updateScreen();
+
+		// The last hand may have opened the shop.
+		if (shopScreen != null && shopScreen.getParent() != null) {
+			blindLabel.setText("SHOP");
+		}
 	}
 
 	private List<Card> getSelectedCards() {
@@ -131,25 +200,17 @@ public class GameScreen extends JFrame implements ActionListener {
 
 	private void checkBlind() {
 		if (controller.isBlindCleared()) {
-			controller.finishBlind();
+			int moneyBefore = controller.getMoney();
 			Payout payout = controller.finishBlind();
 
-			//@formatter:off
-			int moneyBefore = controller.getMoney();
-
-			String message = "Blind beaten!\n\n"
-			        + "You had: $" + moneyBefore + "\n\n"
-			        + "Blind reward: $" + payout.blindReward + "\n"
-			        + "Unused hands: $" + payout.handsBonus + "\n"
-			        + "Interest: $" + payout.interest + "\n"
-			        + "Total earned: $" + payout.total() + "\n\n"
-			        + "You now have $" + controller.getMoney();
-			//@formatter:on
+			String message = "Blind beaten!\n\n" + "You had: $" + moneyBefore + "\n\n" + "Blind reward: $"
+					+ payout.blindReward + "\n" + "Unused hands: $" + payout.handsBonus + "\n" + "Interest: $"
+					+ payout.interest + "\n" + "Total earned: $" + payout.total() + "\n\n" + "You now have $"
+					+ controller.getMoney();
 
 			JOptionPane.showMessageDialog(this, message);
-			boolean wonGame = controller.advance();
 
-			if (wonGame) {
+			if (controller.advance()) {
 				endRun("You beat ante 8. You win!");
 			} else {
 				openShop();
@@ -168,24 +229,77 @@ public class GameScreen extends JFrame implements ActionListener {
 	}
 
 	private void updateScreen() {
-		statusLabel.setText(controller.getGameStatus() + " | Needed: " + controller.getCurrentBlind().getTarget());
+		updateSidebar();
+		updateJokers();
+		updateConsumables();
+		updateHand();
+		revalidate();
+		repaint();
+	}
 
-		// show jokers
+	private void updateSidebar() {
+		GameState state = controller.getGameState();
+
+		// @formatter:off
+		// <html> and <br> let a label use two lines.
+		blindLabel.setText(
+			"<html><center>"
+			+ controller.getCurrentBlind().getName()
+			+ "<br>Score at least "
+			+ controller.getCurrentBlind().getTarget()
+			+ "</center></html>"
+		);
+		
+		scoreLabel.setText(   "Round score: " + state.getScore());
+		handsLabel.setText(   "Hands: "       + controller.getHandsRemaining());
+		discardsLabel.setText("Discards: "    + controller.getDiscardsRemaining());
+		moneyLabel.setText(   "$"           + controller.getMoney());
+		anteLabel.setText(    "Ante: "        + state.getAnte() + "/8");
+		deckLabel.setText(    "Deck: "        + state.getDeck().getDrawPileSize() + "   ");
+		// @formatter:on
+
+	}
+
+	private void updateJokers() {
 		jokerPanel.removeAll();
 
 		for (Joker joker : controller.getJokers()) {
-		    JLabel label = new JLabel(joker.getName(), JLabel.CENTER);
-		    label.setIcon(SpriteSheets.getJokerIcon(joker.getName()));
-		    label.setVerticalTextPosition(JLabel.BOTTOM);
-		    label.setHorizontalTextPosition(JLabel.CENTER);
-		    label.setToolTipText(joker.getDescription());
-		    jokerPanel.add(label);
+			JLabel label = makeLabel();
+			ImageIcon picture = SpriteSheets.getJokerIcon(joker.getName());
+
+			if (picture != null) {
+				label.setIcon(picture);
+			} else {
+				label.setText(joker.getName());
+			}
+
+			label.setToolTipText(joker.getName() + ": " + joker.getDescription());
+			jokerPanel.add(label);
 		}
+	}
 
-		jokerPanel.revalidate();
-		jokerPanel.repaint();
+	private void updateConsumables() {
+		consumablePanel.removeAll();
+		consumableButtons.clear();
 
-		// Remove the old card buttons and make new ones.
+		for (Consumable card : controller.getGameState().getConsumables()) {
+			JButton button = new JButton();
+			ImageIcon picture = SpriteSheets.getPlanetIcon(card.getName());
+
+			if (picture != null) {
+				button.setIcon(picture);
+			} else {
+				button.setText(card.getName());
+			}
+
+			button.setToolTipText("Click to use. " + card.getDescription());
+			button.addActionListener(this);
+			consumableButtons.add(button);
+			consumablePanel.add(button);
+		}
+	}
+
+	private void updateHand() {
 		cardPanel.removeAll();
 		cardButtons.clear();
 
@@ -193,39 +307,27 @@ public class GameScreen extends JFrame implements ActionListener {
 		sortCards(shownCards);
 
 		for (Card card : shownCards) {
-			
 			JToggleButton button = new JToggleButton();
-			button.setToolTipText(card.getRank().name() + " of " + card.getSuit().name());			
-			
-			
-			// Use the picture if it loaded, otherwise show text.
+			button.setToolTipText(card.getRank().name() + " of " + card.getSuit().name());
 			ImageIcon picture = SpriteSheets.getCardIcon(card);
 
 			if (picture != null) {
-			    button.setIcon(picture);
+				button.setIcon(picture);
 			} else {
-			    button.setText(card.toString());
-			    button.setFont(new Font("Dialog", Font.BOLD, 24));
+				button.setText(card.toString());
+				button.setFont(new Font("Dialog", Font.BOLD, 24));
 			}
 
 			cardButtons.add(button);
 
 			GridBagConstraints spacing = new GridBagConstraints();
-			spacing.insets = new Insets(0, 10, 0, 10);
+			spacing.insets = new Insets(0, 5, 0, 5);
 			spacing.weighty = 1;
 			spacing.anchor = GridBagConstraints.SOUTH;
 			cardPanel.add(button, spacing);
 		}
-		
-		
-
-		cardPanel.revalidate();
-		cardPanel.repaint();
-		
-		
 	}
 
-	// Goes through each position and swaps the card that belongs there into it.
 	private void sortCards(List<Card> cards) {
 		for (int i = 0; i < cards.size(); i = i + 1) {
 			for (int j = i + 1; j < cards.size(); j = j + 1) {
@@ -238,36 +340,59 @@ public class GameScreen extends JFrame implements ActionListener {
 		}
 	}
 
-	// check whether the first card be shown to the left of the second
 	private boolean comesBefore(Card first, Card second) {
 		if (sortBySuit && first.getSuit() != second.getSuit()) {
 			return first.getSuit().ordinal() < second.getSuit().ordinal();
 		}
 
-		// Higher ranks go on the left.
 		return first.getRank().ordinal() > second.getRank().ordinal();
 	}
-	
+
 	private JButton makeButton(String text) {
-	    JButton button = new JButton(text);
-	    button.setPreferredSize(new Dimension(160, 50));
-	    button.setFont(new Font("Dialog", Font.BOLD, 18));
-	    return button;
+		JButton button = new JButton(text);
+		button.setPreferredSize(new Dimension(160, 50));
+		button.setFont(new Font("Dialog", Font.BOLD, 18));
+		return button;
 	}
-	
-	// for all the shop stuff
+
+	private JLabel makeLabel() {
+		JLabel label = new JLabel("", JLabel.CENTER);
+		label.setForeground(Color.WHITE);
+		label.setFont(new Font("Dialog", Font.BOLD, 20));
+		return label;
+	}
+
+	private JPanel makeTablePanel(LayoutManager layout) {
+		JPanel panel = new JPanel(layout);
+		panel.setBackground(TABLE_COLOR);
+		return panel;
+	}
+
 	private void openShop() {
-	    gameView = getContentPane(); // remember the game screen
-	    setContentPane(new ShopScreen(this, controller));
-	    revalidate();
-	    repaint();
+		shopScreen = new ShopScreen(this, controller);
+		table.remove(handArea);
+		table.add(shopScreen, BorderLayout.CENTER);
+		blindLabel.setText("SHOP");
+		refreshInfo();
 	}
 
 	public void closeShop() {
-	    setContentPane(gameView); // bring the game screen back
-	    controller.startBlind();
-	    updateScreen();
-	    revalidate();
-	    repaint();
+		table.remove(shopScreen);
+		table.add(handArea, BorderLayout.CENTER);
+		controller.startBlind();
+		updateScreen();
+	}
+
+	// Updates money, jokers and cards while you are in the shop.
+	public void refreshInfo() {
+		moneyLabel.setText("$" + controller.getMoney());
+		updateJokers();
+		updateConsumables();
+		revalidate();
+		repaint();
+	}
+
+	public JPanel getJokerPanel() {
+		return jokerPanel;
 	}
 }

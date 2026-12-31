@@ -1,6 +1,6 @@
 package ui;
 
-import java.awt.BorderLayout;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
@@ -24,29 +24,48 @@ public class ShopScreen extends JPanel implements ActionListener {
 	private Random random = new Random();
 	private GameScreen gameScreen;
 
-	private JLabel moneyLabel = new JLabel("", JLabel.CENTER);
 	private JPanel offerPanel = new JPanel();
 	private List<JButton> offerButtons = new ArrayList<JButton>();
 
 	private JButton rerollButton = new JButton();
 	private JButton packButton = new JButton();
-	private JButton leaveButton = new JButton("Next Blind");
+	private JButton leaveButton = new JButton("Next Round");
 
 	public ShopScreen(GameScreen gameScreen, GameController controller) {
 		this.gameScreen = gameScreen;
 		this.controller = controller;
 		shop = new Shop(controller.getGameState());
 
-		setLayout(new BorderLayout());
+		Color table = new Color(55, 110, 85);
+		setLayout(new BorderLayout(20, 20));
+		setBackground(table);
+		setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-		JPanel bottomPanel = new JPanel();
-		bottomPanel.add(rerollButton);
-		bottomPanel.add(packButton);
-		bottomPanel.add(leaveButton);
+		// Next Round and reroll are stacked on the left. Split by 6 so that it is not that big
+		JPanel leftPanel = new JPanel(new GridLayout(6, 1, 0, 15));
+		leftPanel.setBackground(table);
+		leftPanel.setPreferredSize(new Dimension(200, 0));
+		leftPanel.add(leaveButton);
+		leftPanel.add(rerollButton);
 
-		add(moneyLabel, BorderLayout.NORTH);
-		add(offerPanel, BorderLayout.CENTER);
-		add(bottomPanel, BorderLayout.SOUTH);
+		leaveButton.setBackground(new Color(220, 80, 70));
+		rerollButton.setBackground(new Color(80, 170, 110));
+		leaveButton.setFont(new Font("Dialog", Font.BOLD, 20));
+		rerollButton.setFont(new Font("Dialog", Font.BOLD, 20));
+
+		// Jokers on top, the booster pack underneath.
+		offerPanel.setBackground(table);
+		JPanel packPanel = new JPanel();
+		packPanel.setBackground(table);
+		packPanel.add(packButton);
+
+		JPanel itemPanel = new JPanel(new GridLayout(2, 1));
+		itemPanel.setBackground(table);
+		itemPanel.add(offerPanel);
+		itemPanel.add(packPanel);
+
+		add(leftPanel, BorderLayout.WEST);
+		add(itemPanel, BorderLayout.CENTER);
 
 		rerollButton.addActionListener(this);
 		packButton.addActionListener(this);
@@ -93,7 +112,7 @@ public class ShopScreen extends JPanel implements ActionListener {
 
 		if (pack.isJokerPack()) {
 			jokers = pack.rollJokers(random, controller.getJokers());
-			
+
 			for (Joker joker : jokers) {
 				names.add(joker.getName());
 				message = message + joker.getName() + ": " + joker.getDescription() + "\n";
@@ -151,7 +170,7 @@ public class ShopScreen extends JPanel implements ActionListener {
 	}
 
 	private void refresh() {
-		moneyLabel.setText("You have $" + controller.getMoney() + "   Jokers: " + controller.getJokers().size() + "/5");
+		gameScreen.refreshInfo();
 		if (shop.getPack() == null) {
 			packButton.setText("Pack sold");
 			packButton.setIcon(null);
