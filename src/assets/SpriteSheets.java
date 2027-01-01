@@ -1,7 +1,8 @@
 package assets;
 
-import java.awt.*;
+import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -9,9 +10,10 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 
-import consumables.*;
+import consumables.PackType;
 import cards.Card;
 import cards.Suit;
+
 
 /**
  * Loads every picture in the game. Each method gives back null if there is no
@@ -40,26 +42,30 @@ public class SpriteSheets {
 			row = 2;
 		}
 
-	    BufferedImage sheet = load(CARDS);
-	    BufferedImage backs = load(BACKS);
+		BufferedImage sheet = load(CARDS);
+		BufferedImage backs = load(BACKS);
 
-	    if (sheet == null || backs == null) {
-	        return null;
-	    }
+		if (sheet == null || backs == null) {
+			return null;
+		}
 
-	    int width = sheet.getWidth() / 13;
-	    int height = sheet.getHeight() / 4;
-	    BufferedImage face = sheet.getSubimage(column * width, row * height, width, height);
-	    BufferedImage blank = backs.getSubimage(71, 0, 71, 95);
+		int width = sheet.getWidth() / 13;
+		int height = sheet.getHeight() / 4;
+		BufferedImage face = sheet.getSubimage(column * width, row * height, width, height);
+		BufferedImage blank = backs.getSubimage(71, 0, 71, 95);
 
-	    // draw the white card first, then the face on top.
-	    BufferedImage card80 = new BufferedImage(80, 110, BufferedImage.TYPE_INT_ARGB);
-	    Graphics2D brush = card80.createGraphics();
-	    brush.drawImage(blank, 0, 0, 80, 110, null);
-	    brush.drawImage(face, 0, 0, 80, 110, null);
-	    brush.dispose();
+		// Exactly double the 71 by 95 original keeps the pixels sharp.
+		BufferedImage result = new BufferedImage(142, 190, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D brush = result.createGraphics();
 
-	    return new ImageIcon(card80);
+		brush.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+		        RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+
+		brush.drawImage(blank, 0, 0, 142, 190, null);
+		brush.drawImage(face, 0, 0, 142, 190, null);
+		brush.dispose();
+
+		return new ImageIcon(result);
 	}
 
 	// In every cut below, the numbers are column then row, counting from 0.
@@ -174,7 +180,7 @@ public class SpriteSheets {
 		return cut(BACKS, 0, 0);
 	}
 
-	// For the sheets whose pictures are 71 wide and 95 tall.
+	//  The sheets pictures are 71 wide and 95 tall (determined using AI)
 	private static ImageIcon cut(String path, int column, int row) {
 		BufferedImage sheet = load(path);
 
@@ -183,7 +189,7 @@ public class SpriteSheets {
 		}
 
 		BufferedImage picture = sheet.getSubimage(column * 71, row * 95, 71, 95);
-		// SCALE_REPLICATE keeps pixel art sharp.
+		//keeps pixel art looking better
 		return new ImageIcon(picture.getScaledInstance(142, 190, Image.SCALE_REPLICATE));
 	}
 

@@ -8,12 +8,12 @@ import java.util.List;
 
 import javax.swing.*;
 import javax.swing.border.*;
+
 import cards.Card;
 import consumables.Consumable;
 import game.*;
-import jokers.Joker;
 import assets.*;
-
+import jokers.Joker;
 
 public class GameScreen extends JFrame implements ActionListener {
 
@@ -22,7 +22,6 @@ public class GameScreen extends JFrame implements ActionListener {
 	private static final Color RED_OUTLINE = new Color(254, 95, 85);
 
 	private GameController controller = new GameController();
-	
 	private JPanel table;
 	private JPanel handArea;
 	private ShopScreen shopScreen;
@@ -39,10 +38,14 @@ public class GameScreen extends JFrame implements ActionListener {
 	// Table
 	private JPanel jokerPanel = makeTablePanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
 	private JPanel consumablePanel = makeTablePanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
-	private JPanel cardPanel = makeTablePanel(new GridBagLayout());
+	private JPanel cardPanel = new JPanel(new GridBagLayout()) {
+	    @Override
+	    public boolean isOptimizedDrawingEnabled() {
+	        return false;
+	    }
+	};
 	private JLabel deckLabel = makeLabel();
 
-	// cards themselves
 	private List<JToggleButton> cardButtons = new ArrayList<JToggleButton>();
 	private List<JButton> consumableButtons = new ArrayList<JButton>();
 	private List<Card> shownCards = new ArrayList<Card>();
@@ -78,18 +81,13 @@ public class GameScreen extends JFrame implements ActionListener {
 	private JPanel makeSidebar() {
 		JPanel sidebar = new JPanel(new GridLayout(8, 1, 0, 10));
 		sidebar.setBackground(SIDEBAR_COLOR);
-		
-		// https://stackoverflow.com/questions/25227777/swing-create-a-compoundborder-with-3-borders
-		MatteBorder outer = new MatteBorder(0, 20, 0, 20, TABLE_COLOR);
 
+		MatteBorder outer = new MatteBorder(0, 20, 0, 20, TABLE_COLOR);
 		EmptyBorder gap = new EmptyBorder(0, 15, 15, 15);
 		MatteBorder outline = new MatteBorder(0, 5, 0, 5, RED_OUTLINE);
 
 		CompoundBorder inner = BorderFactory.createCompoundBorder(outline, gap);
-		CompoundBorder combined = BorderFactory.createCompoundBorder(outer, inner);
-		sidebar.setBorder(combined);
-
-
+		sidebar.setBorder(BorderFactory.createCompoundBorder(outer, inner));
 		sidebar.setPreferredSize(new Dimension(400, 0));
 
 		sidebar.add(blindLabel);
@@ -100,12 +98,14 @@ public class GameScreen extends JFrame implements ActionListener {
 		sidebar.add(moneyLabel);
 		sidebar.add(anteLabel);
 		sidebar.add(startButton);
-
 		return sidebar;
 	}
 
 	private JPanel makeTable() {
+		cardPanel.setBackground(TABLE_COLOR);
+
 		// Jokers on the left, consumables on the right.
+		
 		JPanel topRow = makeTablePanel(new BorderLayout());
 		topRow.add(jokerPanel, BorderLayout.CENTER);
 		topRow.add(consumablePanel, BorderLayout.EAST);
@@ -120,25 +120,21 @@ public class GameScreen extends JFrame implements ActionListener {
 		JPanel bottom = makeTablePanel(new BorderLayout());
 		bottom.add(buttonRow, BorderLayout.CENTER);
 
-		//  hand and its buttons.  shop replaces this part when you enter it
+		// Your hand and its buttons. The shop replaces this part.
 		handArea = makeTablePanel(new BorderLayout());
-		
+
 		JPanel cardsAndButtons = makeTablePanel(new BorderLayout());
 		cardsAndButtons.add(cardPanel, BorderLayout.CENTER);
 		cardsAndButtons.add(bottom, BorderLayout.SOUTH);
 		handArea.add(cardsAndButtons, BorderLayout.CENTER);
-		
-		// formatting the deck icon so you can see stuff
+
+		// The deck has its own column so it can reach the bottom.
 		deckLabel.setVerticalTextPosition(JLabel.BOTTOM);
 		deckLabel.setHorizontalTextPosition(JLabel.CENTER);
 		deckLabel.setVerticalAlignment(JLabel.BOTTOM);
-		
-		// border factory is the utility class version of border, much easier to work with.
 		deckLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 20));
-
 		handArea.add(deckLabel, BorderLayout.EAST);
 
-	
 		table = makeTablePanel(new BorderLayout());
 		table.add(topRow, BorderLayout.NORTH);
 		table.add(handArea, BorderLayout.CENTER);
@@ -146,6 +142,18 @@ public class GameScreen extends JFrame implements ActionListener {
 	}
 
 	public void actionPerformed(ActionEvent event) {
+		// Clicking a card in your hand lifts it or puts it back down.
+		int clicked = cardButtons.indexOf(event.getSource());
+
+		if (clicked >= 0) {
+			JToggleButton button = cardButtons.get(clicked);
+			GridBagLayout layout = (GridBagLayout) cardPanel.getLayout();
+			layout.setConstraints(button, liftCard(button.isSelected(), clicked));
+			cardPanel.revalidate();
+			cardPanel.repaint();
+			return;
+		}
+
 		if (event.getSource() == startButton) {
 			controller.startRun();
 			startButton.setEnabled(false);
@@ -165,21 +173,21 @@ public class GameScreen extends JFrame implements ActionListener {
 			return;
 		}
 
-		// clicking a consumable uses it.
+		// Clicking a consumable asks whether to use it.
 		int cardIndex = consumableButtons.indexOf(event.getSource());
 
 		if (cardIndex >= 0) {
-		    Consumable card = controller.getGameState().getConsumables().get(cardIndex);
-		    String[] actions = { "Use", "Keep" };
+			Consumable card = controller.getGameState().getConsumables().get(cardIndex);
+			String[] actions = { "Use", "Keep" };
 
-		    int action = JOptionPane.showOptionDialog(this, card.getName() + ": " + card.getDescription(),
-		            "Consumable", JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, actions, actions[1]);
+			int action = JOptionPane.showOptionDialog(this, card.getName() + ": " + card.getDescription(), "Consumable",
+					JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, actions, actions[1]);
 
-		    if (action == 0) {
-		        controller.getGameState().useConsumable(cardIndex, getSelectedCards());
-		        updateScreen();
-		    }
-		    return;
+			if (action == 0) {
+				controller.getGameState().useConsumable(cardIndex, getSelectedCards());
+				updateScreen();
+			}
+			return;
 		}
 
 		List<Card> selected = getSelectedCards();
@@ -263,7 +271,8 @@ public class GameScreen extends JFrame implements ActionListener {
 		GameState state = controller.getGameState();
 
 		// @formatter:off
-		// <html> and <br> let a label use two lines.
+
+		// <html> and <br> allow a label use two lines.
 		blindLabel.setText(
 			"<html><center>"
 			+ controller.getCurrentBlind().getName()
@@ -271,17 +280,16 @@ public class GameScreen extends JFrame implements ActionListener {
 			+ controller.getCurrentBlind().getTarget()
 			+ "</center></html>"
 		);
-		
+
 		scoreLabel.setText(   "Round score: " + state.getScore());
 		handsLabel.setText(   "Hands: "       + controller.getHandsRemaining());
 		discardsLabel.setText("Discards: "    + controller.getDiscardsRemaining());
-		moneyLabel.setText(   "$"           + controller.getMoney());
+		moneyLabel.setText(   "$"             + controller.getMoney());
 		anteLabel.setText(    "Ante: "        + state.getAnte() + "/8");
-		deckLabel.setText("Deck: " + state.getDeck().getDrawPileSize());		
-		// @formatter:on
-		
+		deckLabel.setText(    "Deck: "        + state.getDeck().getDrawPileSize());
 		deckLabel.setIcon(SpriteSheets.getBackIcon());
 
+		// @formatter:on
 	}
 
 	private void updateJokers() {
@@ -317,6 +325,7 @@ public class GameScreen extends JFrame implements ActionListener {
 			}
 
 			button.setToolTipText("Click to use. " + card.getDescription());
+			hideBackground(button);
 			button.addActionListener(this);
 			consumableButtons.add(button);
 			consumablePanel.add(button);
@@ -332,15 +341,12 @@ public class GameScreen extends JFrame implements ActionListener {
 
 		for (Card card : shownCards) {
 			JToggleButton button = new JToggleButton();
-			
 			button.setToolTipText(card.getRank().name() + " of " + card.getSuit().name());
-			button.setContentAreaFilled(false); // Hides the default background fill
-			button.setBorderPainted(false);     // Hides the outer border
-			button.setFocusPainted(false);      // Hides the focus ring when clicked
-			button.setOpaque(false);            // Ensures full transparency across Look and
+			hideBackground(button);
 			
-			ImageIcon picture = SpriteSheets.getCardIcon(card);
-
+			
+			// TODO: MAKE THE CARDS ANGLED???
+			ImageIcon picture = SpriteSheets.getCardIcon(card);			
 			if (picture != null) {
 				button.setIcon(picture);
 			} else {
@@ -350,13 +356,34 @@ public class GameScreen extends JFrame implements ActionListener {
 
 			cardButtons.add(button);
 
-			GridBagConstraints spacing = new GridBagConstraints();
-			spacing.insets = new Insets(0, 5, 0, 5);
-			spacing.weighty = 1;
-			spacing.anchor = GridBagConstraints.SOUTH;
-			cardPanel.add(button, spacing);
-			
+			int position = cardButtons.size() - 1;
+			button.setBorder(BorderFactory.createEmptyBorder());
+			button.addActionListener(this);
+			cardPanel.add(button, liftCard(false, position), 0);
 		}
+	}
+
+	// A selected card gets more space below it, which lifts it up.
+	private GridBagConstraints liftCard(boolean selected, int position) {
+	    int bottomSpace = 10;
+
+	    if (selected) {
+	        bottomSpace = 40;
+	    }
+
+	    GridBagConstraints spacing = new GridBagConstraints();
+	    spacing.gridx = position; // 0 is the far left
+	    spacing.insets = new Insets(0, -15, bottomSpace, -15);
+	    spacing.weighty = 1;
+	    spacing.anchor = GridBagConstraints.SOUTH;
+	    return spacing;
+	}
+
+	// Leaves only the picture showing.
+	private void hideBackground(AbstractButton button) {
+		button.setContentAreaFilled(false);
+		button.setBorderPainted(false);
+		button.setFocusPainted(false);
 	}
 
 	private void sortCards(List<Card> cards) {
