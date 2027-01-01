@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Random;
 
 import javax.swing.*;
+import javax.swing.border.*;
 
-import consumables.BoosterPack;
-import consumables.Consumable;
+import consumables.*;
 import game.GameController;
 import game.Shop;
 import jokers.Joker;
@@ -27,6 +27,11 @@ public class ShopScreen extends JPanel implements ActionListener {
 	private JPanel offerPanel = new JPanel();
 	private List<JButton> offerButtons = new ArrayList<JButton>();
 
+	private static final Color TABLE_COLOR = new Color(55, 110, 85);
+	private static final Color SHOP_COLOR = new Color(79, 99, 103);
+	private static final Color INNER_SHOP_COLOR = new Color(62, 76, 79);
+	private static final Color RED_OUTLINE = new Color(254, 95, 85);
+
 	private JButton rerollButton = new JButton();
 	private JButton packButton = new JButton();
 	private JButton leaveButton = new JButton("Next Round");
@@ -36,35 +41,56 @@ public class ShopScreen extends JPanel implements ActionListener {
 		this.controller = controller;
 		shop = new Shop(controller.getGameState());
 
-		Color table = new Color(55, 110, 85);
 		setLayout(new BorderLayout(20, 20));
-		setBackground(table);
-		setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+		setBackground(SHOP_COLOR);
 
-		// Next Round and reroll are stacked on the left. Split by 6 so that it is not that big
-		JPanel leftPanel = new JPanel(new GridLayout(6, 1, 0, 15));
-		leftPanel.setBackground(table);
-		leftPanel.setPreferredSize(new Dimension(200, 0));
-		leftPanel.add(leaveButton);
-		leftPanel.add(rerollButton);
+		// Green gap, then a red line, then padding.
+		MatteBorder outer = new MatteBorder(15, 15, 15, 15, TABLE_COLOR);
+		MatteBorder outline = new MatteBorder(4, 4, 4, 4, RED_OUTLINE);
+		EmptyBorder gap = new EmptyBorder(15, 15, 15, 15);
 
-		leaveButton.setBackground(new Color(220, 80, 70));
+		CompoundBorder inner = BorderFactory.createCompoundBorder(outline, gap);
+		setBorder(BorderFactory.createCompoundBorder(outer, inner));
+		// Next Round and Reroll, beside the jokers only.
+		JPanel buttonColumn = new JPanel(new GridLayout(2, 1, 0, 10));
+		buttonColumn.setBackground(SHOP_COLOR);
+		buttonColumn.setPreferredSize(new Dimension(180, 0));
+		buttonColumn.add(leaveButton);
+		buttonColumn.add(rerollButton);
+
+		leaveButton.setBackground(RED_OUTLINE);
 		rerollButton.setBackground(new Color(80, 170, 110));
 		leaveButton.setFont(new Font("Dialog", Font.BOLD, 20));
 		rerollButton.setFont(new Font("Dialog", Font.BOLD, 20));
 
-		// Jokers on top, the booster pack underneath.
-		offerPanel.setBackground(table);
+		makeBox(offerPanel, "Jokers");
+
+		JPanel topRow = new JPanel(new BorderLayout(15, 0));
+		topRow.setBackground(SHOP_COLOR);
+		topRow.add(buttonColumn, BorderLayout.WEST);
+		topRow.add(offerPanel, BorderLayout.CENTER);
+
+		// Voucher (not finished yet) and booster pack underneath.
+		JPanel voucherPanel = new JPanel(new GridBagLayout());
+		makeBox(voucherPanel, "Voucher");
+		JLabel voucherLabel = new JLabel("Coming soon");
+		voucherLabel.setForeground(Color.WHITE);
+		voucherPanel.add(voucherLabel);
+
 		JPanel packPanel = new JPanel();
-		packPanel.setBackground(table);
+		makeBox(packPanel, "Booster Pack");
 		packPanel.add(packButton);
 
-		JPanel itemPanel = new JPanel(new GridLayout(2, 1));
-		itemPanel.setBackground(table);
-		itemPanel.add(offerPanel);
-		itemPanel.add(packPanel);
+		JPanel bottomRow = new JPanel(new GridLayout(1, 2, 15, 0));
+		bottomRow.setBackground(SHOP_COLOR);
+		bottomRow.add(voucherPanel);
+		bottomRow.add(packPanel);
 
-		add(leftPanel, BorderLayout.WEST);
+		JPanel itemPanel = new JPanel(new GridLayout(2, 1, 0, 15));
+		itemPanel.setBackground(SHOP_COLOR);
+		itemPanel.add(topRow);
+		itemPanel.add(bottomRow);
+
 		add(itemPanel, BorderLayout.CENTER);
 
 		rerollButton.addActionListener(this);
@@ -72,6 +98,18 @@ public class ShopScreen extends JPanel implements ActionListener {
 		leaveButton.addActionListener(this);
 
 		refresh();
+	}
+
+	// Gives a panel a white box with a title.
+	private void makeBox(JPanel panel, String title) {
+		panel.setBackground(INNER_SHOP_COLOR);
+		LineBorder line = new LineBorder(Color.WHITE, 2);
+		TitledBorder titled = BorderFactory.createTitledBorder(line, title);
+
+		titled.setTitleFont(new Font("Dialog", Font.BOLD, 18));
+		titled.setTitleColor(Color.WHITE);
+
+		panel.setBorder(titled);
 	}
 
 	public void actionPerformed(ActionEvent event) {
@@ -155,12 +193,25 @@ public class ShopScreen extends JPanel implements ActionListener {
 
 		Consumable card = cards.get(answer);
 		String[] actions = { "Use now", "Keep" };
-		int action = choose(card.getName(), actions);
+		boolean done = false;
 
-		// If there is no room to keep it, it is used straight away.
-		if (action != 1 || !controller.getGameState().addConsumable(card)) {
-			card.use(controller.getGameState(), null);
-			showMessage(card.getName() + " used.");
+		while (!done) {
+			int action = choose(card.getName() + ": " + card.getDescription(), actions);
+
+			if (action == 1) { // Keep
+				if (controller.getGameState().addConsumable(card)) {
+					done = true;
+				} else {
+					showMessage("Max consumables.");
+				}
+			} else {
+				if (action == 0) { // Use now
+					card.use(controller.getGameState(), null);
+					showMessage(card.getName() + " used.");
+				}
+
+				done = true; // Closing the box skips the card.
+			}
 		}
 	}
 
@@ -180,7 +231,7 @@ public class ShopScreen extends JPanel implements ActionListener {
 		}
 
 		if (shop.getPack() != null) {
-			packButton.setIcon(SpriteSheets.getPackIcon(shop.getPack().isJokerPack()));
+			packButton.setIcon(SpriteSheets.getPackIcon(shop.getPack().getType()));
 			packButton.setVerticalTextPosition(JButton.BOTTOM);
 			packButton.setHorizontalTextPosition(JButton.CENTER);
 		}
@@ -197,7 +248,12 @@ public class ShopScreen extends JPanel implements ActionListener {
 			button.setHorizontalTextPosition(JButton.CENTER);
 			button.setToolTipText(joker.getDescription());
 			button.addActionListener(this);
-
+			
+			//hide all the of the button stuff
+			button.setContentAreaFilled(false); 
+			button.setBorderPainted(false);     
+			button.setFocusPainted(false);      
+			button.setOpaque(false);            
 			offerButtons.add(button);
 			offerPanel.add(button);
 		}

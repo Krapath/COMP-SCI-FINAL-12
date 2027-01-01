@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-import consumables.BoosterPack;
+import consumables.*;
 import jokers.CommonJoker;
 import jokers.Joker;
 import jokers.JokerType;
@@ -31,9 +31,9 @@ public class Shop {
 		this.gameState = gameState;
 
 		if (random.nextInt(2) == 0) {
-			pack = new BoosterPack("Buffoon Pack", 4, 3, true);
+			pack = new BoosterPack("Buffoon Pack", 4, 3, PackType.BUFFOON);
 		} else {
-			pack = new BoosterPack("Celestial Pack", 4, 3, false);
+			pack = new BoosterPack("Celestial Pack", 4, 3, PackType.CELESTIAL);
 		}
 
 		restock();

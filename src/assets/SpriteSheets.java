@@ -1,5 +1,6 @@
 package assets;
 
+import java.awt.*;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -8,6 +9,7 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 
+import consumables.*;
 import cards.Card;
 import cards.Suit;
 
@@ -21,6 +23,7 @@ public class SpriteSheets {
 	private static final String JOKERS = "resources/jokers.png";
 	private static final String CONSUMABLES = "resources/consumables.png";
 	private static final String PACKS = "resources/packs.png";
+	private static final String BACKS = "resources/cardBacks.png";
 
 	public static ImageIcon getCardIcon(Card card) {
 		// The Two is in column 0 and the Ace is in column 12.
@@ -37,16 +40,26 @@ public class SpriteSheets {
 			row = 2;
 		}
 
-		BufferedImage sheet = load(CARDS);
+	    BufferedImage sheet = load(CARDS);
+	    BufferedImage backs = load(BACKS);
 
-		if (sheet == null) {
-			return null;
-		}
+	    if (sheet == null || backs == null) {
+	        return null;
+	    }
 
-		int width = sheet.getWidth() / 13;
-		int height = sheet.getHeight() / 4;
-		BufferedImage picture = sheet.getSubimage(column * width, row * height, width, height);
-		return new ImageIcon(picture.getScaledInstance(80, 110, Image.SCALE_SMOOTH));
+	    int width = sheet.getWidth() / 13;
+	    int height = sheet.getHeight() / 4;
+	    BufferedImage face = sheet.getSubimage(column * width, row * height, width, height);
+	    BufferedImage blank = backs.getSubimage(71, 0, 71, 95);
+
+	    // draw the white card first, then the face on top.
+	    BufferedImage card80 = new BufferedImage(80, 110, BufferedImage.TYPE_INT_ARGB);
+	    Graphics2D brush = card80.createGraphics();
+	    brush.drawImage(blank, 0, 0, 80, 110, null);
+	    brush.drawImage(face, 0, 0, 80, 110, null);
+	    brush.dispose();
+
+	    return new ImageIcon(card80);
 	}
 
 	// In every cut below, the numbers are column then row, counting from 0.
@@ -138,12 +151,27 @@ public class SpriteSheets {
 		}
 	}
 
-	public static ImageIcon getPackIcon(boolean jokerPack) {
-		if (jokerPack) {
+	public static ImageIcon getPackIcon(PackType type) {
+		// Each kind of pack starts on its own row.
+		switch (type) {
+		case ARCANA:
+			return cut(PACKS, 0, 0);
+		case CELESTIAL:
+			return cut(PACKS, 0, 1);
+		case SPECTRAL:
+			return cut(PACKS, 0, 4);
+		case STANDARD:
+			return cut(PACKS, 0, 6);
+		case BUFFOON:
 			return cut(PACKS, 0, 8);
+		default:
+			return null;
 		}
+	}
 
-		return cut(PACKS, 0, 1);
+	// The red card back, used for the deck.
+	public static ImageIcon getBackIcon() {
+		return cut(BACKS, 0, 0);
 	}
 
 	// For the sheets whose pictures are 71 wide and 95 tall.

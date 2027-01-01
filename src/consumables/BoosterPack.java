@@ -16,13 +16,13 @@ public class BoosterPack {
 	private final String name;
 	private final int cost;
 	private final int choices;
-	private final boolean jokerPack;
-
-	public BoosterPack(String name, int cost, int choices, boolean jokerPack) {
+	private final PackType type;
+	
+	public BoosterPack(String name, int cost, int choices, PackType type) {
 		this.name = name;
 		this.cost = cost;
 		this.choices = choices;
-		this.jokerPack = jokerPack;
+		this.type = type;
 	}
 
 	public String getName() {
@@ -33,8 +33,12 @@ public class BoosterPack {
 		return cost;
 	}
 
+	public PackType getType() {
+	    return type;
+	}
+
 	public boolean isJokerPack() {
-		return jokerPack;
+	    return type == PackType.BUFFOON;
 	}
 
 	public List<Consumable> rollConsumables(Random rng) {
