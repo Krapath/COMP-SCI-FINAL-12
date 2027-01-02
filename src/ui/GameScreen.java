@@ -25,6 +25,7 @@ public class GameScreen extends JFrame implements ActionListener {
 	private JPanel table;
 	private JPanel handArea;
 	private ShopScreen shopScreen;
+	private PayoutScreen payoutScreen;
 
 	// Left sidebar
 	private JLabel blindLabel = makeLabel();
@@ -229,27 +230,29 @@ public class GameScreen extends JFrame implements ActionListener {
 	}
 
 	private void checkBlind() {
-		if (controller.isBlindCleared()) {
-			int moneyBefore = controller.getMoney();
-			Payout payout = controller.finishBlind();
+	    if (controller.isBlindCleared()) {
+	        Payout payout = controller.finishBlind();
+	        GameState state = controller.getGameState();
 
-			String message = "Blind beaten!\n\n" + "You had: $" + moneyBefore + "\n\n" + "Blind reward: $"
-					+ payout.blindReward + "\n" + "Unused hands: $" + payout.handsBonus + "\n" + "Interest: $"
-					+ payout.interest + "\n" + "Total earned: $" + payout.total() + "\n\n" + "You now have $"
-					+ controller.getMoney();
+	        // The boss of ante 15 is the last blind there is.
+	        if (state.getAnte() == 15 && state.getBlindIndex() == 2) {
+	            endRun("You beat ante 15. There are no more blinds!");
+	            return;
+	        }
 
-			JOptionPane.showMessageDialog(this, message);
+	        controller.advance();
 
-			if (controller.advance()) {
-				endRun("You beat ante 8. You win!");
-			} else {
-				openShop();
-			}
-		} else if (controller.isRoundLost()) {
-			endRun("Out of hands. Game over.");
-		}
+	        // Only true right after beating the ante 8 boss.
+	        if (state.getAnte() == 9 && state.getBlindIndex() == 0) {
+	            JOptionPane.showMessageDialog(this, "You beat ante 8! Endless mode begins.");
+	        }
+
+	        openPayout(payout);
+
+	    } else if (controller.isRoundLost()) {
+	        endRun("Out of hands. Game over.");
+	    }
 	}
-
 	private void endRun(String message) {
 		JOptionPane.showMessageDialog(this, message);
 		messageLabel.setText(message);
@@ -356,7 +359,7 @@ public class GameScreen extends JFrame implements ActionListener {
 
 			cardButtons.add(button);
 
-			int position = cardButtons.size() - 1;
+			int position = cardButtons. size() - 1;
 			button.setBorder(BorderFactory.createEmptyBorder());
 			button.addActionListener(this);
 			cardPanel.add(button, liftCard(false, position), 0);
@@ -426,6 +429,7 @@ public class GameScreen extends JFrame implements ActionListener {
 		return panel;
 	}
 
+
 	private void openShop() {
 		shopScreen = new ShopScreen(this, controller);
 		table.remove(handArea);
@@ -452,5 +456,18 @@ public class GameScreen extends JFrame implements ActionListener {
 
 	public JPanel getJokerPanel() {
 		return jokerPanel;
+	}
+	
+	public void closePayout() {
+	    table.remove(payoutScreen);
+	    openShop();
+	}
+	
+	private void openPayout(Payout payout) {		
+		payoutScreen = new PayoutScreen(this, payout, controller.getCurrentBlind());
+	    table.remove(handArea);
+	    table.add(payoutScreen, BorderLayout.CENTER);
+	    revalidate();
+	    repaint();
 	}
 }

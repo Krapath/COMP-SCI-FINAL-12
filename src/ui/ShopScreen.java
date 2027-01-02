@@ -70,7 +70,7 @@ public class ShopScreen extends JPanel implements ActionListener {
 		topRow.add(buttonColumn, BorderLayout.WEST);
 		topRow.add(offerPanel, BorderLayout.CENTER);
 
-		// Voucher (not finished yet) and booster pack underneath.
+		// voucher (not finished yet) and booster pack underneath.
 		JPanel voucherPanel = new JPanel(new GridBagLayout());
 		makeBox(voucherPanel, "Voucher");
 		JLabel voucherLabel = new JLabel("Coming soon");

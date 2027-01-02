@@ -9,7 +9,7 @@ import java.util.Random;
  * a subclass (or an anonymous subclass) and register it in the matching rarity
  * file, nothing else in the game needs to change.
  */
-public abstract class Joker {
+public abstract class Joker implements Buyable {
 	private final String name;
 	private final String description;
 	private final Rarity rarity;
